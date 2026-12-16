@@ -59,7 +59,7 @@ export class PainelService {
       COLUNAS_PAINEL.map((c) => {
         const v = r[c];
         // numeric chega como string do driver; o painel espera número.
-        if (typeof v === 'string' && (c === 'dias_ate_parecer' || c === 'dias_aguardando')) return Number(v);
+        if (typeof v === 'string' && (c === 'dias_ate_parecer' || c === 'dias_aguardando' || c === 'dias_criacao_envio')) return Number(v);
         // Texto livre com grafias diferentes para o mesmo valor (ver normalizar.ts).
         if (c === 'linha_tratamento') return normalizarLinha(v);
         if (c === 'finalidade') return normalizarFinalidade(v);

@@ -14,6 +14,7 @@ export const COLUNAS_PAINEL = [
   'linha_tratamento', 'finalidade', 'codigo_apac', 'cbo_prescritor', 'regiao', 'uf', 'macro_saude', 'regiao_saude',
   'mun_servico', 'cnes', 'no_estabelecimento', 'tipo_servico', 'mun_residencia', 'uf_residencia',
   'regiao_saude_residencia', 'lat_res', 'lon_res', 'lat_srv', 'lon_srv', 'distancia_km', 'sexo', 'idade', 'faixa_etaria',
+  'dias_criacao_envio',
 ] as const;
 
 /** Rótulos dos motivos (enums do APAC Onco). */
@@ -101,6 +102,9 @@ SELECT
   round((extract(epoch FROM (pa.dt_emissao - COALESCE(s.dt_envio, s.dt_solicitacao))) / 86400)::numeric, 3) AS dias_ate_parecer,
   CASE WHEN s.tp_status IN ('Enviada', 'EmAnalise', 'Corrigida')
     THEN round((extract(epoch FROM (now() - COALESCE(s.dt_correcao, s.dt_envio, s.dt_solicitacao))) / 86400)::numeric, 1) END AS dias_aguardando,
+  -- Da criação (rascunho aberto) ao primeiro envio. dt_envio é o envio original:
+  -- o reenvio depois de uma devolução vai para dt_correcao. Rascunho → NULL.
+  round((extract(epoch FROM (s.dt_envio - s.dt_criacao)) / 86400)::numeric, 3) AS dias_criacao_envio,
   COALESCE(dv.n, 0) AS n_devolucoes,
   dv.motivo AS motivo_devolucao,
   CASE WHEN s.tp_status = 'Indeferida' THEN pa.motivo END AS motivo_indeferimento,
